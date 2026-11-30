@@ -29,6 +29,12 @@ process CIRCLEMAP_REALIGN {
         --threads $task.cpus \\
         -o ${prefix}_circularDNA_coordinates.bed
 
+    # Circle-Map exits 0 when a worker fails without writing the output file (#73)
+    if [ ! -f ${prefix}_circularDNA_coordinates.bed ]; then
+        echo "Circle-Map Realign did not write ${prefix}_circularDNA_coordinates.bed" >&2
+        exit 1
+    fi
+
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         Circle-Map: \$(echo \$(circle_map.py --help 2<&1 | grep -o "version=[0-9].[0-9].[0-9]" | sed 's/version=//g'))

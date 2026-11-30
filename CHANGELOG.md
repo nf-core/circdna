@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed `AMPLICONSUITE` failing on BAM inputs with multi-part extensions such as `.recal.bam` (e.g. from nf-core/sarek) in `modules/local/ampliconsuite/main.nf`; CNVkit and AmpliconSuite-Pipeline derived different `.cnr` file names (<https://github.com/nf-core/circdna/issues/110>)
 - Fixed the MultiQC `report_comment` still pointing at the v1.1 release in `assets/multiqc_config.yml`
+- Added `errorMessage` and `help_text` to all parameters in `nextflow_schema.json`, plus `enum`, `pattern` and `minimum` validation for `input_format`, `circle_identifier`, `reference_build`, `aa_cngain` and the trimming options (<https://github.com/nf-core/circdna/issues/86>)
+- Fixed `CIRCLEMAP_READEXTRACTOR` writing `.circular_read_candidates.bam` twice in the file name in `conf/modules.config` (<https://github.com/nf-core/circdna/issues/73>)
+- Made `CIRCLEMAP_REALIGN` fail with a clear message when Circle-Map exits 0 without writing its output, and retry the process twice in `modules/local/circlemap/realign/main.nf` and `conf/modules.config` (<https://github.com/nf-core/circdna/issues/73>)
 
 ## v1.2 - [2026-06-29]
 

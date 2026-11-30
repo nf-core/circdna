@@ -21,43 +21,53 @@
                     "pattern": "^\\S+\\.csv$",
                     "description": "Path to comma-separated file containing information about the samples in the experiment.",
                     "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with either 2 [BAM] or 3 [FASTQ] columns, and a header row. See [usage docs](https://nf-co.re/circdna/usage#samplesheet-input).",
-                    "fa_icon": "fas fa-file-csv"
+                    "fa_icon": "fas fa-file-csv",
+                    "errorMessage": "Samplesheet must be an existing CSV file ending in '.csv'"
                 },
                 "input_format": {
                     "type": "string",
                     "description": "Specify input format. Default *FASTQ*. Options 'FASTQ' or 'BAM'.",
                     "help_text": "Define which input file formats are used in the pipeline run. Use either `--input_format 'FASTQ'` or `--input_format 'BAM'`.",
-                    "fa_icon": "fas fa-pen"
+                    "fa_icon": "fas fa-pen",
+                    "enum": ["FASTQ", "BAM"],
+                    "errorMessage": "Input format must be either 'FASTQ' or 'BAM'"
                 },
                 "bam_sorted": {
                     "type": "boolean",
                     "description": "Specify if bam file is sorted [false, true]. If false or not specified, bam file will be sorted!",
                     "help_text": "Set this parameter if you specified `--input_format BAM` and supplied sorted `BAM` files. This will skip the `samtools sort` step.",
-                    "fa_icon": "fas fa-sort-down"
+                    "fa_icon": "fas fa-sort-down",
+                    "errorMessage": "`bam_sorted` must be either true or false"
                 },
                 "save_sorted_bam": {
                     "type": "boolean",
                     "description": "Specify if sorted bam file should be saved [false, true]. Default: false",
                     "help_text": "Set this parameter if you specified bam files in your samplesheet.",
-                    "fa_icon": "fas fa-save"
+                    "fa_icon": "fas fa-save",
+                    "errorMessage": "`save_sorted_bam` must be either true or false"
                 },
                 "outdir": {
                     "type": "string",
                     "format": "directory-path",
                     "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
-                    "fa_icon": "fas fa-folder-open"
+                    "fa_icon": "fas fa-folder-open",
+                    "errorMessage": "`outdir` must be a directory path",
+                    "help_text": "The directory where the pipeline writes its output files. It is created if it does not exist."
                 },
                 "email": {
                     "type": "string",
                     "description": "Email address for completion summary.",
                     "fa_icon": "fas fa-envelope",
                     "help_text": "Set this parameter to your e-mail address to get a summary e-mail with details of the run sent to you when the workflow exits. If set in your user config file (`~/.nextflow/config`) then you don't need to specify this on the command line for every run.",
-                    "pattern": "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$"
+                    "pattern": "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$",
+                    "errorMessage": "`email` must be a valid email address"
                 },
                 "multiqc_title": {
                     "type": "string",
                     "description": "MultiQC report title. Printed as page header, used for filename if not otherwise specified.",
-                    "fa_icon": "fas fa-file-signature"
+                    "fa_icon": "fas fa-file-signature",
+                    "errorMessage": "`multiqc_title` must be a string",
+                    "help_text": "The title shown at the top of the MultiQC report. If not set, the pipeline name is used."
                 }
             }
         },
@@ -72,7 +82,9 @@
                     "type": "string",
                     "description": "Specifies the circular DNA identification algorithm to use - available 'circle_map_realign', 'circle_map_repeats', 'circle_finder', 'circexplorer2', and 'ampliconarchitect'. Multiple circle_identifier's can be specified with a comma-separated string. E.g. `--circle_identifier 'circle_map_realign,unicycler'`.",
                     "help_text": "Specify the circle_identifier branch used. Multiple circle_identifier's can be specified with a comma-separated string. E.g. `--circle_identifier 'circle_map_realign,unicycler'`.",
-                    "fa_icon": "fas fa-circle-notch"
+                    "fa_icon": "fas fa-circle-notch",
+                    "pattern": "^(ampliconarchitect|circexplorer2|circle_finder|circle_map_realign|circle_map_repeats|unicycler)(,(ampliconarchitect|circexplorer2|circle_finder|circle_map_realign|circle_map_repeats|unicycler))*$",
+                    "errorMessage": "`circle_identifier` must be a comma-separated list of 'circle_map_realign', 'circle_map_repeats', 'circle_finder', 'circexplorer2', 'unicycler' and/or 'ampliconarchitect'"
                 }
             }
         },
@@ -86,7 +98,8 @@
                     "type": "string",
                     "description": "Name of iGenomes reference.",
                     "fa_icon": "fas fa-book",
-                    "help_text": "If using a reference genome configured in the pipeline using iGenomes, use this parameter to give the ID for the reference. This is then used to build the full paths for all required reference genome files e.g. `--genome GRCh38`. \n\nSee the [nf-core website docs](https://nf-co.re/usage/reference_genomes) for more details."
+                    "help_text": "If using a reference genome configured in the pipeline using iGenomes, use this parameter to give the ID for the reference. This is then used to build the full paths for all required reference genome files e.g. `--genome GRCh38`. \n\nSee the [nf-core website docs](https://nf-co.re/usage/reference_genomes) for more details.",
+                    "errorMessage": "`genome` must be an iGenomes reference name"
                 },
                 "fasta": {
                     "type": "string",
@@ -96,14 +109,16 @@
                     "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
                     "description": "Path to FASTA genome file.",
                     "help_text": "This parameter is *mandatory* if `--genome` is not specified. If you don't have a BWA index available this will be generated for you automatically. Combine with `--save_reference` to save BWA index for future runs.",
-                    "fa_icon": "far fa-file-code"
+                    "fa_icon": "far fa-file-code",
+                    "errorMessage": "FASTA file must exist and end in '.fa', '.fasta', '.fna', '.fa.gz', '.fasta.gz' or '.fna.gz'"
                 },
                 "igenomes_ignore": {
                     "type": "boolean",
                     "description": "Do not load the iGenomes reference config.",
                     "fa_icon": "fas fa-ban",
                     "hidden": true,
-                    "help_text": "Do not load `igenomes.config` when running the pipeline. You may choose this option if you observe clashes between custom parameters and those supplied in `igenomes.config`."
+                    "help_text": "Do not load `igenomes.config` when running the pipeline. You may choose this option if you observe clashes between custom parameters and those supplied in `igenomes.config`.",
+                    "errorMessage": "`igenomes_ignore` must be either true or false"
                 },
                 "igenomes_base": {
                     "type": "string",
@@ -111,14 +126,16 @@
                     "default": "s3://ngi-igenomes/igenomes/",
                     "fa_icon": "fas fa-book",
                     "hidden": true,
-                    "help_text": "Base path for iGenomes references used in `igenomes.config`."
+                    "help_text": "Base path for iGenomes references used in `igenomes.config`.",
+                    "errorMessage": "`igenomes_base` must be a path or URL"
                 },
                 "save_reference": {
                     "type": "boolean",
                     "default": false,
                     "description": "Save the index reference fasta in the results directory.",
                     "help_text": "By default, indexed reference genome files will not be saved to the results directory. Specify this flag (or set to true in your config file) to copy these files to the results directory when complete.",
-                    "fa_icon": "fas fa-save"
+                    "fa_icon": "fas fa-save",
+                    "errorMessage": "`save_reference` must be either true or false"
                 },
                 "bwa_index": {
                     "type": "string",
@@ -126,7 +143,8 @@
                     "mimetype": "text/plain",
                     "description": "Path to the directory containg the BWA index files.",
                     "help_text": "This parameter is *optional*. If you don't have a BWA index available this will be generated for you automatically.",
-                    "fa_icon": "far fa-file-code"
+                    "fa_icon": "far fa-file-code",
+                    "errorMessage": "`bwa_index` must be a directory path"
                 }
             }
         },
@@ -141,35 +159,40 @@
                     "default": false,
                     "fa_icon": "fas fa-fast-forward",
                     "help_text": "Set this parameter to skip all quality control steps except MultiQC.",
-                    "description": "Skip all QC steps except for MultiQC."
+                    "description": "Skip all QC steps except for MultiQC.",
+                    "errorMessage": "`skip_qc` must be either true or false"
                 },
                 "skip_multiqc": {
                     "type": "boolean",
                     "default": false,
                     "fa_icon": "fas fa-fast-forward",
                     "help_text": "Set this parameter to skip the MultiQC step.",
-                    "description": "Skip MultiQC step."
+                    "description": "Skip MultiQC step.",
+                    "errorMessage": "`skip_multiqc` must be either true or false"
                 },
                 "skip_markduplicates": {
                     "type": "boolean",
                     "default": false,
                     "fa_icon": "fas fa-fast-forward",
                     "help_text": "Set this parameter to skip annotating and filtering of duplicates marked by Picard Markduplicates.",
-                    "description": "Skip Picard MarkDuplicates and duplicate filtering"
+                    "description": "Skip Picard MarkDuplicates and duplicate filtering",
+                    "errorMessage": "`skip_markduplicates` must be either true or false"
                 },
                 "keep_duplicates": {
                     "type": "boolean",
                     "default": true,
                     "fa_icon": "fas fa-save",
                     "help_text": "Set this parameter to skip filtering of duplicates marked by Picard Markduplicates.",
-                    "description": "Keep read duplications marked by picard MarkDuplicates."
+                    "description": "Keep read duplications marked by picard MarkDuplicates.",
+                    "errorMessage": "`keep_duplicates` must be either true or false"
                 },
                 "save_markduplicates_bam": {
                     "type": "boolean",
                     "default": true,
                     "fa_icon": "fas fa-save",
                     "help_text": "Set this parameter to save bam file with marked duplicate reads.",
-                    "description": "Store bam with marked duplicate reads."
+                    "description": "Store bam with marked duplicate reads.",
+                    "errorMessage": "`save_markduplicates_bam` must be either true or false"
                 }
             }
         },
@@ -182,49 +205,66 @@
                 "clip_r1": {
                     "type": "integer",
                     "description": "Instructs Trim Galore to remove bp from the 5' end of read 1 (or single-end reads).",
-                    "fa_icon": "fas fa-cut"
+                    "fa_icon": "fas fa-cut",
+                    "minimum": 0,
+                    "errorMessage": "`clip_r1` must be a non-negative integer",
+                    "help_text": "Number of bases to remove from the 5' end of read 1 before alignment. Useful for reads with biased base composition."
                 },
                 "clip_r2": {
                     "type": "integer",
                     "description": "Instructs Trim Galore to remove bp from the 5' end of read 2 (paired-end reads only).",
-                    "fa_icon": "fas fa-cut"
+                    "fa_icon": "fas fa-cut",
+                    "minimum": 0,
+                    "errorMessage": "`clip_r2` must be a non-negative integer",
+                    "help_text": "Number of bases to remove from the 5' end of read 2 before alignment, for paired-end reads only."
                 },
                 "three_prime_clip_r1": {
                     "type": "integer",
                     "description": "Instructs Trim Galore to remove bp from the 3' end of read 1 AFTER adapter/quality trimming has been performed.",
-                    "fa_icon": "fas fa-cut"
+                    "fa_icon": "fas fa-cut",
+                    "minimum": 0,
+                    "errorMessage": "`three_prime_clip_r1` must be a non-negative integer",
+                    "help_text": "Number of bases to remove from the 3' end of read 1 after adapter and quality trimming."
                 },
                 "three_prime_clip_r2": {
                     "type": "integer",
                     "description": "Instructs Trim Galore to remove bp from the 3' end of read 2 AFTER adapter/quality trimming has been performed.",
-                    "fa_icon": "fas fa-cut"
+                    "fa_icon": "fas fa-cut",
+                    "minimum": 0,
+                    "errorMessage": "`three_prime_clip_r2` must be a non-negative integer",
+                    "help_text": "Number of bases to remove from the 3' end of read 2 after adapter and quality trimming, for paired-end reads only."
                 },
                 "trim_nextseq": {
                     "type": "integer",
                     "description": "Instructs Trim Galore to apply the --nextseq=X option, to trim based on quality after removing poly-G tails.",
                     "help_text": "This enables the option Cutadapt `--nextseq-trim=3'CUTOFF` option via Trim Galore, which will set a quality cutoff (that is normally given with -q instead), but qualities of G bases are ignored. This trimming is in common for the NextSeq- and NovaSeq-platforms, where basecalls without any signal are called as high-quality G bases.",
-                    "fa_icon": "fas fa-cut"
+                    "fa_icon": "fas fa-cut",
+                    "minimum": 0,
+                    "errorMessage": "`trim_nextseq` must be a non-negative integer"
                 },
                 "skip_trimming": {
                     "type": "boolean",
                     "default": false,
                     "description": "Skip the adapter trimming step.",
                     "help_text": "Use this if your input FastQ files have already been trimmed outside of the workflow or if you're very confident that there is no adapter contamination in your data.",
-                    "fa_icon": "fas fa-fast-forward"
+                    "fa_icon": "fas fa-fast-forward",
+                    "errorMessage": "`skip_trimming` must be either true or false"
                 },
                 "save_trimmed": {
                     "type": "boolean",
                     "default": false,
                     "description": "Save the trimmed FastQ files in the results directory.",
                     "help_text": "By default, trimmed FastQ files will not be saved to the results directory. Specify this flag (or set to true in your config file) to copy these files to the results directory when complete.",
-                    "fa_icon": "fas fa-save"
+                    "fa_icon": "fas fa-save",
+                    "errorMessage": "`save_trimmed` must be either true or false"
                 },
                 "save_merged_fastq": {
                     "type": "boolean",
                     "default": false,
                     "description": "Save the merged FastQ files in the results directory.",
                     "help_text": "By default, merged FastQ files will not be saved to the results directory. Specify this flag (or set to true in your config file) to copy these files to the results directory when complete.",
-                    "fa_icon": "fas fa-save"
+                    "fa_icon": "fas fa-save",
+                    "errorMessage": "`save_merged_fastq` must be either true or false"
                 }
             }
         },
@@ -239,7 +279,8 @@
                     "default": false,
                     "fa_icon": "fas fa-save",
                     "help_text": "Set this parameter to save bam file with reads extracted by circle-map readextractor.",
-                    "description": "Store bam file with read candidates for circle-map circular dna calling."
+                    "description": "Store bam file with read candidates for circle-map circular dna calling.",
+                    "errorMessage": "`save_circle_map_intermediate` must be either true or false"
                 }
             }
         },
@@ -254,7 +295,8 @@
                     "default": false,
                     "fa_icon": "fas fa-save",
                     "help_text": "Set this parameter to save Circle_finder intermediate files.",
-                    "description": "Store bed files created during Circle_finder run."
+                    "description": "Store bed files created during Circle_finder run.",
+                    "errorMessage": "`save_circle_finder_intermediate` must be either true or false"
                 }
             }
         },
@@ -269,7 +311,8 @@
                     "default": false,
                     "fa_icon": "fas fa-save",
                     "help_text": "Set this parameter to save Uniycler intermediate files.",
-                    "description": "Store fastq intermediate files created during Uniycler run."
+                    "description": "Store fastq intermediate files created during Uniycler run.",
+                    "errorMessage": "`save_unicycler_intermediate` must be either true or false"
                 }
             }
         },
@@ -286,7 +329,8 @@
                     "mimetype": "text/plain",
                     "fa_icon": "fas fa-folder",
                     "help_text": "Specify the absolute path to the AmpliconArchitect data repository. See [AmpliconArchitect](https://github.com/jluebeck/AmpliconArchitect).",
-                    "description": "Absolute path to the downloaded AA data repository. See [AmpliconArchitect](https://github.com/jluebeck/AmpliconArchitect)."
+                    "description": "Absolute path to the downloaded AA data repository. See [AmpliconArchitect](https://github.com/jluebeck/AmpliconArchitect).",
+                    "errorMessage": "`aa_data_repo` must be a directory path"
                 },
                 "aa_cngain": {
                     "type": "string",
@@ -294,7 +338,9 @@
                     "default": "4.5",
                     "fa_icon": "fas fa-chart-bar",
                     "help_text": "Specify the seed copy number threshold.",
-                    "description": "Copy Number Threshold for seeds to be considered by AmpliconArchitect."
+                    "description": "Copy Number Threshold for seeds to be considered by AmpliconArchitect.",
+                    "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                    "errorMessage": "`aa_cngain` must be a number such as '4.5'"
                 },
                 "mosek_license_dir": {
                     "type": "string",
@@ -302,21 +348,25 @@
                     "mimetype": "text/plain",
                     "fa_icon": "fas fa-folder",
                     "help_text": "Specify the path to the directory containing the mosek license file named `mosek.lic`. A free academic license can be obtained at [Mosek.com](https://www.mosek.com/products/academic-licenses/).",
-                    "description": "Path to the directory containing the mosek license file 'mosek.lic'."
+                    "description": "Path to the directory containing the mosek license file 'mosek.lic'.",
+                    "errorMessage": "`mosek_license_dir` must be a directory path"
                 },
                 "reference_build": {
                     "type": "string",
                     "mimetype": "text/plain",
                     "fa_icon": "fas fa-book",
                     "description": "When running AmpliconArchitect, specify reference build ['GRCh37', 'GRCh38', 'mm10']. This is *mandatory* to match fasta and AA reference build!",
-                    "help_text": "Specify the reference genome build used for alignment of the WGS reads."
+                    "help_text": "Specify the reference genome build used for alignment of the WGS reads.",
+                    "enum": ["hg19", "GRCh37", "GRCh38", "mm10"],
+                    "errorMessage": "`reference_build` must be 'hg19', 'GRCh37', 'GRCh38' or 'mm10'"
                 },
                 "cnvkit_cnn": {
                     "type": "string",
                     "mimetype": "text/plain",
                     "fa_icon": "fas fa-file-code",
                     "description": "Path to cnn file inside the AmpliconArchitect Data Repository of the respective reference genome. By default it uses the 'aa_data_repo' and the 'reference_build' input to construct the file path.",
-                    "help_text": "Specify path to cnvkit cnn file inside AmpliconArchitect Data Repository."
+                    "help_text": "Specify path to cnvkit cnn file inside AmpliconArchitect Data Repository.",
+                    "errorMessage": "`cnvkit_cnn` must be a path to a '.cnn' file"
                 }
             }
         },
@@ -332,7 +382,9 @@
                     "description": "Git commit id for Institutional configs.",
                     "default": "master",
                     "hidden": true,
-                    "fa_icon": "fas fa-users-cog"
+                    "fa_icon": "fas fa-users-cog",
+                    "errorMessage": "`custom_config_version` must be a git commit id",
+                    "help_text": "Git commit id of the nf-core/configs repository used to fetch the institutional config. Leave at 'master' unless you need a pinned version."
                 },
                 "custom_config_base": {
                     "type": "string",
@@ -340,31 +392,40 @@
                     "default": "https://raw.githubusercontent.com/nf-core/configs/master",
                     "hidden": true,
                     "help_text": "If you're running offline, Nextflow will not be able to fetch the institutional config files from the internet. If you don't need them, then this is not a problem. If you do need them, you should download the files from the repo and tell Nextflow where to find them with this parameter.",
-                    "fa_icon": "fas fa-users-cog"
+                    "fa_icon": "fas fa-users-cog",
+                    "errorMessage": "`custom_config_base` must be a path or URL"
                 },
                 "config_profile_name": {
                     "type": "string",
                     "description": "Institutional config name.",
                     "hidden": true,
-                    "fa_icon": "fas fa-users-cog"
+                    "fa_icon": "fas fa-users-cog",
+                    "errorMessage": "`config_profile_name` must be a string",
+                    "help_text": "Name of the institutional config profile. Set by the profile itself, not on the command line."
                 },
                 "config_profile_description": {
                     "type": "string",
                     "description": "Institutional config description.",
                     "hidden": true,
-                    "fa_icon": "fas fa-users-cog"
+                    "fa_icon": "fas fa-users-cog",
+                    "errorMessage": "`config_profile_description` must be a string",
+                    "help_text": "Description of the institutional config profile. Set by the profile itself, not on the command line."
                 },
                 "config_profile_contact": {
                     "type": "string",
                     "description": "Institutional config contact information.",
                     "hidden": true,
-                    "fa_icon": "fas fa-users-cog"
+                    "fa_icon": "fas fa-users-cog",
+                    "errorMessage": "`config_profile_contact` must be a string",
+                    "help_text": "Contact information (name and/or email) of the institutional config maintainer. Set by the profile itself."
                 },
                 "config_profile_url": {
                     "type": "string",
                     "description": "Institutional config URL link.",
                     "hidden": true,
-                    "fa_icon": "fas fa-users-cog"
+                    "fa_icon": "fas fa-users-cog",
+                    "errorMessage": "`config_profile_url` must be a URL",
+                    "help_text": "URL for the institutional config documentation. Set by the profile itself."
                 }
             }
         },
@@ -379,7 +440,9 @@
                     "type": "boolean",
                     "description": "Display version and exit.",
                     "fa_icon": "fas fa-question-circle",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`version` must be either true or false",
+                    "help_text": "Print the pipeline and Nextflow version, then exit without running the pipeline."
                 },
                 "publish_dir_mode": {
                     "type": "string",
@@ -388,7 +451,8 @@
                     "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
                     "fa_icon": "fas fa-copy",
                     "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`publish_dir_mode` must be one of 'symlink', 'rellink', 'link', 'copy', 'copyNoFollow' or 'move'"
                 },
                 "email_on_fail": {
                     "type": "string",
@@ -396,13 +460,16 @@
                     "fa_icon": "fas fa-exclamation-triangle",
                     "pattern": "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$",
                     "help_text": "An email address to send a summary email to when the pipeline is completed - ONLY sent if the pipeline does not exit successfully.",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`email_on_fail` must be a valid email address"
                 },
                 "plaintext_email": {
                     "type": "boolean",
                     "description": "Send plain-text email instead of HTML.",
                     "fa_icon": "fas fa-remove-format",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`plaintext_email` must be either true or false",
+                    "help_text": "Set this to receive the completion summary as plain text instead of HTML."
                 },
                 "max_multiqc_email_size": {
                     "type": "string",
@@ -410,71 +477,91 @@
                     "pattern": "^\\d+(\\.\\d+)?\\.?\\s*(K|M|G|T)?B$",
                     "default": "25.MB",
                     "fa_icon": "fas fa-file-upload",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`max_multiqc_email_size` must be a file size such as '25.MB'",
+                    "help_text": "MultiQC reports larger than this size are not attached to the completion email."
                 },
                 "monochrome_logs": {
                     "type": "boolean",
                     "description": "Do not use coloured log outputs.",
                     "fa_icon": "fas fa-palette",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`monochrome_logs` must be either true or false",
+                    "help_text": "Disable ANSI colour codes in the Nextflow log, for example when writing logs to a file."
                 },
                 "hook_url": {
                     "type": "string",
                     "description": "Incoming hook URL for messaging service",
                     "fa_icon": "fas fa-people-group",
                     "help_text": "Incoming hook URL for messaging service. Currently, MS Teams and Slack are supported.",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`hook_url` must be a URL"
                 },
                 "multiqc_config": {
                     "type": "string",
                     "format": "file-path",
                     "description": "Custom config file to supply to MultiQC.",
                     "fa_icon": "fas fa-cog",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`multiqc_config` must be a path to a config file",
+                    "help_text": "Custom MultiQC configuration file, for example to change the report layout or add modules."
                 },
                 "multiqc_logo": {
                     "type": "string",
                     "description": "Custom logo file to supply to MultiQC. File name must also be set in the MultiQC config file",
                     "fa_icon": "fas fa-image",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`multiqc_logo` must be a path to an image file",
+                    "help_text": "Logo image for the MultiQC report. The file name must also be set in the MultiQC config file."
                 },
                 "multiqc_methods_description": {
                     "type": "string",
                     "description": "Custom MultiQC yaml file containing HTML including a methods description.",
-                    "fa_icon": "fas fa-cog"
+                    "fa_icon": "fas fa-cog",
+                    "errorMessage": "`multiqc_methods_description` must be a path to a YAML file",
+                    "help_text": "YAML file with a custom MultiQC methods description, shown in the report."
                 },
                 "validate_params": {
                     "type": "boolean",
                     "description": "Boolean whether to validate parameters against the schema at runtime",
                     "default": true,
                     "fa_icon": "fas fa-check-square",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`validate_params` must be either true or false",
+                    "help_text": "Set to false to skip parameter validation against the schema. Useful for debugging, not recommended."
                 },
                 "pipelines_testdata_base_path": {
                     "type": "string",
                     "fa_icon": "far fa-check-circle",
                     "description": "Base URL or local path to location of pipeline test dataset files",
                     "default": "https://raw.githubusercontent.com/nf-core/test-datasets/",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`pipelines_testdata_base_path` must be a path or URL",
+                    "help_text": "Base path or URL for pipeline test data, used by the test profiles."
                 },
                 "trace_report_suffix": {
                     "type": "string",
                     "fa_icon": "far calendar",
                     "description": "Suffix to add to the trace report filename. Default is the date and time in the format yyyy-MM-dd_HH-mm-ss.",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`trace_report_suffix` must be a string",
+                    "help_text": "Suffix added to the Nextflow trace report file name, which defaults to the date and time."
                 },
                 "help_full": {
                     "type": "boolean",
                     "description": "Display the full help message and exit.",
                     "fa_icon": "fas fa-question-circle",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`help_full` must be either true or false",
+                    "help_text": "Print the full help including hidden parameters, then exit."
                 },
                 "show_hidden": {
                     "type": "boolean",
                     "description": "Show all params when using `--help`",
                     "fa_icon": "fas fa-eye-slash",
                     "help_text": "By default, parameters set as _hidden_ in the schema are not shown on the command line when a user runs with `--help`. Specifying this option will tell the pipeline to show all parameters.",
-                    "hidden": true
+                    "hidden": true,
+                    "errorMessage": "`show_hidden` must be either true or false"
                 }
             }
         }
