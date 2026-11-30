@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Enhancements & fixes
 
 - Fixed `AMPLICONSUITE` failing on BAM inputs with multi-part extensions such as `.recal.bam` (e.g. from nf-core/sarek), where CNVkit and AmpliconSuite-Pipeline derived different `.cnr` file names
+- Fixed the MultiQC `report_comment` still pointing at the v1.1 release
 
 ## v1.2 - [2026-06-29]
 
