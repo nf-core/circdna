@@ -41,10 +41,18 @@ process AMPLICONSUITE {
     export AC_SRC=\$(dirname \$(which amplicon_classifier.py))
     REF=${params.reference_build}
 
+    # AmpliconSuite-Pipeline builds the CNVkit file names from the BAM name with
+    # os.path.splitext(), but CNVkit strips multi-part extensions such as
+    # '.recal.bam'. Link the BAM under the sample name so both tools agree.
+    bam_name=\$(basename ${bam})
+    if [ "\$bam_name" != "${prefix}.bam" ]; then
+        ln -s "\$bam_name" "${prefix}.bam"
+    fi
+
     AmpliconSuite-pipeline.py \\
         -s $prefix \\
         -t $task.cpus \\
-        --bam $bam \\
+        --bam ${prefix}.bam \\
         --ref $ref \\
         --run_AA --run_AC \\
         $args
